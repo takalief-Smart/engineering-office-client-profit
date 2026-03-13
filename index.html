@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة ربحية العميل - مكاتب الهندسة والتصميم الداخلي | تكاليف - حلول أعمال ذكية</title>
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            min-height: 100vh;
+            color: #1e3a3a;
+            padding: 20px;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .company-badge {
+            background: rgba(82, 183, 136, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            border: 1px solid #52b788;
+            color: white;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            margin-bottom: 2rem;
+            background-color: #f8faf8;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            border-bottom: 2px solid #52b788;
+        }
+        
+        .btn-custom {
+            background: #52b788;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid #1e4a3b;
+        }
+        
+        .btn-custom:hover {
+            background: #2d6a4e;
+            transform: scale(1.05);
+            color: white;
+            box-shadow: 0 5px 20px rgba(82, 183, 136, 0.4);
+        }
+        
+        .btn-excel {
+            background: #1e4a3b;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-excel:hover {
+            background: #2d6a4e;
+            color: white;
+        }
+        
+        .btn-pdf {
+            background: #4a6b5a;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-pdf:hover {
+            background: #1e4a3b;
+            color: white;
+        }
+        
+        .btn-calculate {
+            background: #ff8c00;
+            color: white;
+            border: 2px solid #1e4a3b;
+            font-size: 1.2rem;
+            padding: 15px 40px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-calculate:hover {
+            background: #e67e00;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 140, 0, 0.4);
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid #52b788;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .kpi-card:hover {
+            box-shadow: 0 10px 30px rgba(82, 183, 136, 0.2);
+            transform: scale(1.02);
+        }
+        
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1e4a3b;
+            margin: 10px 0;
+        }
+        
+        .kpi-label {
+            color: #2d6a4e;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .kpi-icon {
+            font-size: 2rem;
+            color: #52b788;
+            margin-bottom: 10px;
+        }
+        
+        .client-info-card {
+            background: linear-gradient(135deg, #f8faf8 0%, #ffffff 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border: 2px solid #52b788;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .client-info-title {
+            color: #1e4a3b;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .client-info-title i {
+            color: #52b788;
+            margin-left: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .currency-badge {
+            background: #52b788;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .form-label {
+            color: #2d6a4e;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e4f2e4;
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #52b788;
+            box-shadow: 0 0 0 0.2rem rgba(82, 183, 136, 0.25);
+        }
+        
+        .section-title {
+            color: #1e4a3b;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            border-right: 4px solid #52b788;
+            padding-right: 1rem;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #52b788;
+            margin-bottom: 2rem;
+            height: 300px;
+            position: relative;
+        }
+        
+        .table-custom {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid #52b788;
+            width: 100%;
+        }
+        
+        .table-custom thead {
+            background: #1e4a3b;
+            color: white;
+        }
+        
+        .table-custom th {
+            padding: 1rem;
+            font-weight: 600;
+        }
+        
+        .table-custom td {
+            padding: 1rem;
+            border-bottom: 1px solid #e4f2e4;
+        }
+        
+        .table-custom tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+            font-size: 0.85rem;
+        }
+        
+        .status-positive {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #28a745;
+        }
+        
+        .status-negative {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #dc3545;
+        }
+        
+        .status-neutral {
+            background: #e2e3e5;
+            color: #383d41;
+            border: 1px solid #6c757d;
+        }
+        
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffc107;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+            border-radius: 50px 50px 0 0;
+            border-top: 3px solid #52b788;
+        }
+        
+        .footer-links {
+            color: #e4f2e4;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links:hover {
+            color: #52b788;
+            padding-right: 5px;
+        }
+        
+        .contact-item {
+            margin-bottom: 10px;
+            color: #e4f2e4;
+        }
+        
+        .contact-item i {
+            color: #52b788;
+            margin-left: 10px;
+            width: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(82, 183, 136, 0.2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            color: #52b788;
+            transition: all 0.3s ease;
+            border: 1px solid #52b788;
+        }
+        
+        .social-icon:hover {
+            background: #52b788;
+            color: #0e3b2c;
+            transform: translateY(-3px);
+        }
+        
+        .data-entry-section {
+            background: #f0f7f0;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 3px solid #52b788;
+        }
+        
+        .analysis-box {
+            background: #e4f2e4;
+            border-right: 4px solid #52b788;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 3px solid #52b788;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            border-radius: 50px;
+            padding: 0.5rem;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            color: white !important;
+            font-weight: 600;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs-custom .nav-link i {
+            color: white;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            color: #1e4a3b !important;
+            background: #52b788;
+            border: 2px solid white;
+        }
+        
+        .nav-tabs-custom .nav-link.active i {
+            color: #1e4a3b;
+        }
+        
+        /* PDF Export Container */
+        #pdf-export-container {
+            position: fixed;
+            top: -99999px;
+            left: -99999px;
+            width: 1200px;
+            background: white;
+            z-index: 9999;
+            padding: 40px;
+            opacity: 0;
+            pointer-events: none;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .pdf-wrapper {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            direction: rtl;
+        }
+        
+        .pdf-cover {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 60px 40px;
+            border-radius: 30px;
+            margin-bottom: 40px;
+            border: 4px solid #52b788;
+            text-align: center;
+        }
+        
+        .pdf-cover h1 {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .pdf-cover h3 {
+            font-size: 28px;
+            color: #52b788;
+            margin-bottom: 30px;
+        }
+        
+        .pdf-section-title {
+            color: #1e4a3b;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 40px 0 25px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #52b788;
+        }
+        
+        .pdf-footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            border-radius: 20px;
+            border: 3px solid #52b788;
+        }
+        
+        .pdf-footer .company {
+            font-size: 24px;
+            font-weight: 700;
+            color: #52b788;
+            margin-bottom: 15px;
+        }
+
+        .pdf-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .pdf-metric-card {
+            background: #f8faf8;
+            border: 2px solid #52b788;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .pdf-metric-card .value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e4a3b;
+            margin: 10px 0;
+        }
+
+        .pdf-metric-card .label {
+            font-size: 14px;
+            color: #2d6a4e;
+        }
+
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 14px;
+            border: 2px solid #52b788;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .pdf-table th {
+            background: #1e4a3b;
+            color: white;
+            padding: 15px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .pdf-table td {
+            padding: 12px 15px;
+            border: 1px solid #e4f2e4;
+            text-align: center;
+        }
+
+        .pdf-table tr:nth-child(even) td {
+            background: #f8faf8;
+        }
+
+        .pdf-chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #52b788;
+            margin: 30px 0;
+            height: 300px;
+            text-align: center;
+        }
+        
+        .pdf-chart-img {
+            max-width: 100%;
+            max-height: 250px;
+            border: 2px solid #52b788;
+            border-radius: 10px;
+            margin: 10px auto;
+        }
+
+        .pdf-recommendation {
+            background: #e4f2e4;
+            border-right: 4px solid #52b788;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 30px 0;
+        }
+
+        .client-category-badge {
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .category-platinum {
+            background: linear-gradient(135deg, #e5e4e2 0%, #d4d4d4 100%);
+            color: #1e4a3b;
+            border: 2px solid #52b788;
+        }
+        
+        .category-gold {
+            background: linear-gradient(135deg, #ffd700 0%, #f1c40f 100%);
+            color: #1e4a3b;
+            border: 2px solid #52b788;
+        }
+        
+        .category-silver {
+            background: linear-gradient(135deg, #c0c0c0 0%, #a9a9a9 100%);
+            color: #1e4a3b;
+            border: 2px solid #52b788;
+        }
+        
+        .category-bronze {
+            background: linear-gradient(135deg, #cd7f32 0%, #b87333 100%);
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .recommendation-item {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border: 1px solid #52b788;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* إخفاء تبويب التحليل في البداية */
+        .tab-pane:not(.active) {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="main-header text-center no-print">
+        <div class="container">
+            <span class="company-badge mb-3">تكاليف | حلول أعمال ذكية</span>
+            <h1 class="display-4 fw-bold mt-3" style="color: white;">
+                <i class="fas fa-user-tie me-3"></i>
+                حاسبة ربحية العميل
+            </h1>
+            <p class="lead" style="color: white;">مكاتب الهندسة والتصميم الداخلي - تحليل ربحية العملاء والمشاريع</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom nav-fill" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="data-entry-tab" data-bs-toggle="tab" data-bs-target="#dataEntry" type="button" role="tab">
+                    <i class="fas fa-edit me-2"></i>
+                    إدخال البيانات
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="analysis-tab" data-bs-toggle="tab" data-bs-target="#analysis" type="button" role="tab">
+                    <i class="fas fa-chart-line me-2"></i>
+                    تحليل ربحية العميل
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Tab 1: Data Entry (الصفحة الرئيسية) -->
+            <div class="tab-pane fade show active" id="dataEntry" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-database me-2"></i>
+                        إدخال بيانات العميل والمشروع
+                    </div>
+                    <div class="card-body">
+                        <!-- Client Basic Info -->
+                        <div class="client-info-card">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="client-info-title">
+                                        <i class="fas fa-building"></i>
+                                        بيانات المكتب
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">اسم المكتب الهندسي <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="officeName" value="مكتب الهندسة المتطورة" placeholder="أدخل اسم المكتب">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">التخصص</label>
+                                        <select class="form-select" id="specialization">
+                                            <option value="architecture" selected>هندسة معمارية</option>
+                                            <option value="interior">تصميم داخلي</option>
+                                            <option value="structural">هندسة إنشائية</option>
+                                            <option value="electrical">هندسة كهربائية</option>
+                                            <option value="mechanical">هندسة ميكانيكية</option>
+                                            <option value="landscape">هندسة تنسيق مواقع</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="client-info-title">
+                                        <i class="fas fa-user"></i>
+                                        بيانات العميل
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">اسم العميل</label>
+                                        <input type="text" class="form-control" id="clientName" value="شركة السمو للتطوير العقاري">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">نوع العميل</label>
+                                        <select class="form-select" id="clientType">
+                                            <option value="corporate" selected>شركة / مؤسسة</option>
+                                            <option value="individual">فرد</option>
+                                            <option value="government">حكومي</option>
+                                            <option value="developer">مطور عقاري</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="client-info-title">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        الفترة والعملة
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">السنة</label>
+                                        <input type="number" class="form-control" id="currentYear" value="2024">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">اختر العملة</label>
+                                        <select class="form-select" id="currencySelect">
+                                            <option value="EGP" selected>🇪🇬 جنيه مصري (EGP)</option>
+                                            <option value="SAR">🇸🇦 ريال سعودي (SAR)</option>
+                                            <option value="AED">🇦🇪 درهم إماراتي (AED)</option>
+                                        </select>
+                                    </div>
+                                    <div class="currency-badge" id="currencyDisplay">
+                                        <i class="fas fa-money-bill-wave me-2"></i>العملة: جنيه مصري
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- بيانات المشروع -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;">
+                                <i class="fas fa-draw-polygon me-2"></i>
+                                بيانات المشروع
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">نوع المشروع</label>
+                                        <select class="form-select" id="projectType">
+                                            <option value="residential" selected>سكني - فيلا / منزل</option>
+                                            <option value="residential_apartment">سكني - شقة</option>
+                                            <option value="commercial_office">تجاري - مكتب</option>
+                                            <option value="commercial_shop">تجاري - محل</option>
+                                            <option value="commercial_mall">تجاري - مول</option>
+                                            <option value="hospital">طبي - مستشفى / عيادة</option>
+                                            <option value="hotel">فندقي</option>
+                                            <option value="educational">تعليمي - مدرسة / جامعة</option>
+                                            <option value="industrial">صناعي - مصنع</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">المساحة (م²)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="area" value="350">
+                                            <span class="input-group-text bg-light">م²</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">مدة المشروع (شهور)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="projectDuration" value="4">
+                                            <span class="input-group-text bg-light">شهر</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">مرحلة المشروع</label>
+                                        <select class="form-select" id="projectPhase">
+                                            <option value="full" selected>تصميم كامل + إشراف</option>
+                                            <option value="design_only">تصميم فقط</option>
+                                            <option value="supervision_only">إشراف فقط</option>
+                                            <option value="concept">تصور مبدئي</option>
+                                            <option value="detailed">تصاميم تفصيلية</option>
+                                            <option value="tendering">مستندات مناقصة</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">عدد المخططات / اللوحات</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="drawingsCount" value="45">
+                                            <span class="input-group-text bg-light">لوحة</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">عدد الزيارات الميدانية</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="siteVisits" value="8">
+                                            <span class="input-group-text bg-light">زيارة</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- الإيرادات -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;">
+                                <i class="fas fa-coins me-2"></i>
+                                الإيرادات من العميل
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">أتعاب التصميم الأساسية</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="designFees" value="120000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">أتعاب الإشراف على التنفيذ</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="supervisionFees" value="45000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">استشارات إضافية</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="consultingFees" value="15000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">تصاميم ثلاثية الأبعاد</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="threeDFees" value="25000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">مستندات المناقصة والعطاءات</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="tenderFees" value="10000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">تراخيص البناء</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="permitFees" value="8000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">إيرادات أخرى</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="otherRevenue" value="5000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">إجمالي الإيرادات</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="totalRevenue" readonly style="background:#f0f0f0;">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- التكاليف المباشرة للمشروع -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;">
+                                <i class="fas fa-tools me-2"></i>
+                                التكاليف المباشرة للمشروع
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">ساعات العمل الهندسي</label>
+                                        <div class="row">
+                                            <div class="col-8">
+                                                <input type="number" class="form-control" id="engineeringHours" value="400" placeholder="عدد الساعات">
+                                            </div>
+                                            <div class="col-4">
+                                                <input type="number" class="form-control" id="hourlyRate" value="250" placeholder="سعر الساعة">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">إجمالي تكلفة ساعات العمل: <span id="totalLaborCost">100,000</span> جنيه</small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">تكاليف الطباعة والرسومات</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="printingCost" value="5000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">النماذج والمجسمات</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="modelsCost" value="8000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">برامج وتطبيقات المشروع</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="softwareCost" value="3000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">تكاليف الزيارات الميدانية</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="siteVisitCost" value="4000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                        <small class="text-muted">(مواصلات + إقامة + بدلات)</small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">استشارات خارجية</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="externalConsulting" value="6000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">تكاليف المعاملات الحكومية</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="governmentFees" value="3500">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">تكاليف مباشرة أخرى</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="otherDirectCost" value="2000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- التكاليف غير المباشرة والمصروفات الإدارية -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;">
+                                <i class="fas fa-chart-pie me-2"></i>
+                                التكاليف غير المباشرة (توزع حسب المشروع)
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">إيجار المكتب (نسبة من الإجمالي)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="rentAllocation" value="8000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">رواتب إدارية (نسبة)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="adminSalaries" value="12000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">مرافق (كهرباء - ماء - إنترنت)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="utilities" value="3000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">تسويق وعلاقات عامة</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="marketingCost" value="2000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">صيانة وتحديث البرامج</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="softwareMaintenance" value="1500">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">تكاليف غير مباشرة أخرى</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="otherIndirectCost" value="1000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- سلوك العميل وعلاقته -->
+                        <div class="data-entry-section">
+                            <h4 class="mb-4" style="color: #1e4a3b;">
+                                <i class="fas fa-handshake me-2"></i>
+                                سلوك العميل وعلاقته
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">مدة العلاقة مع العميل</label>
+                                        <select class="form-select" id="clientRelationship">
+                                            <option value="new" selected>عميل جديد</option>
+                                            <option value="1-2">1-2 سنوات</option>
+                                            <option value="3-5">3-5 سنوات</option>
+                                            <option value="5+">أكثر من 5 سنوات</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">عدد المشاريع السابقة</label>
+                                        <input type="number" class="form-control" id="previousProjects" value="0">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">متوسط تأخير السداد (أيام)</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="paymentDelay" value="15">
+                                            <span class="input-group-text bg-light">يوم</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">تكلفة اكتساب العميل</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="acquisitionCost" value="5000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">تكلفة خدمة العميل السنوية</label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="servicingCost" value="2000">
+                                            <span class="input-group-text bg-light currency-symbol">جنيه</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">تقييم العميل</label>
+                                        <select class="form-select" id="clientRating">
+                                            <option value="5">ممتاز - 5 نجوم</option>
+                                            <option value="4" selected>جيد جداً - 4 نجوم</option>
+                                            <option value="3">جيد - 3 نجوم</option>
+                                            <option value="2">مقبول - 2 نجوم</option>
+                                            <option value="1">ضعيف - 1 نجمة</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- أزرار التحليل -->
+                        <div class="text-center mt-4">
+                            <button class="btn btn-calculate btn-lg" onclick="calculateClientProfitability()">
+                                <i class="fas fa-calculator me-2"></i>
+                                تحليل ربحية العميل
+                            </button>
+                            <button class="btn btn-custom btn-lg mx-2" onclick="resetData()">
+                                <i class="fas fa-undo me-2"></i>
+                                إعادة تعيين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Client Profitability Analysis (يظهر بعد الضغط على زر التحليل) -->
+            <div class="tab-pane fade" id="analysis" role="tabpanel">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i>
+                        تحليل ربحية العميل - <span id="analysisClientName">شركة السمو للتطوير العقاري</span>
+                    </div>
+                    <div class="card-body" id="analysisContent">
+                        <!-- بطاقات ملخص الربحية -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-icon"><i class="fas fa-money-bill-wave"></i></div>
+                                    <div class="kpi-label">إجمالي الإيرادات</div>
+                                    <div class="kpi-value" id="totalRevenueDisplay">228,000</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-icon"><i class="fas fa-file-invoice"></i></div>
+                                    <div class="kpi-label">إجمالي التكاليف</div>
+                                    <div class="kpi-value" id="totalCostDisplay">153,500</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
+                                    <div class="kpi-label">صافي الربح</div>
+                                    <div class="kpi-value" id="netProfitDisplay">74,500</div>
+                                    <span class="status-badge status-positive" id="profitStatus">مربح</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-icon"><i class="fas fa-percent"></i></div>
+                                    <div class="kpi-label">هامش الربح</div>
+                                    <div class="kpi-value" id="profitMarginDisplay">32.7%</div>
+                                    <span class="status-badge status-positive" id="marginStatus">جيد</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- تصنيف العميل -->
+                        <div class="row mb-4">
+                            <div class="col-12 text-center">
+                                <div class="client-category-badge category-gold" id="clientCategory">
+                                    <i class="fas fa-crown me-2"></i>عميل ذهبي - عالي الربحية
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- تفاصيل الإيرادات والتكاليف -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header" style="background: #1e4a3b;">
+                                        <i class="fas fa-coins me-2"></i>
+                                        تفاصيل الإيرادات
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-custom">
+                                            <tbody id="revenueTable">
+                                                <tr><td>أتعاب التصميم الأساسية</td><td id="designFeesDisplay">120,000</td></tr>
+                                                <tr><td>أتعاب الإشراف على التنفيذ</td><td id="supervisionFeesDisplay">45,000</td></tr>
+                                                <tr><td>استشارات إضافية</td><td id="consultingFeesDisplay">15,000</td></tr>
+                                                <tr><td>تصاميم ثلاثية الأبعاد</td><td id="threeDFeesDisplay">25,000</td></tr>
+                                                <tr><td>مستندات المناقصة</td><td id="tenderFeesDisplay">10,000</td></tr>
+                                                <tr><td>تراخيص البناء</td><td id="permitFeesDisplay">8,000</td></tr>
+                                                <tr><td>إيرادات أخرى</td><td id="otherRevenueDisplay">5,000</td></tr>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr style="background: #e4f2e4; font-weight: bold;">
+                                                    <td>الإجمالي</td>
+                                                    <td id="totalRevenueFoot">228,000</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="card mb-4">
+                                    <div class="card-header" style="background: #2d6a4e;">
+                                        <i class="fas fa-file-invoice-dollar me-2"></i>
+                                        تفاصيل التكاليف
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-custom">
+                                            <tbody id="costTable">
+                                                <tr><td>تكاليف مباشرة</td><td id="directCostDisplay">128,500</td></tr>
+                                                <tr><td>تكاليف غير مباشرة</td><td id="indirectCostDisplay">25,000</td></tr>
+                                                <tr><td>تكلفة اكتساب العميل</td><td id="acquisitionCostDisplay">5,000</td></tr>
+                                                <tr><td>تكلفة خدمة العميل</td><td id="servicingCostDisplay">2,000</td></tr>
+                                            </tbody>
+                                            <tfoot>
+                                                <tr style="background: #e4f2e4; font-weight: bold;">
+                                                    <td>الإجمالي</td>
+                                                    <td id="totalCostFoot">153,500</td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- الرسوم البيانية -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="chart-container">
+                                    <canvas id="profitChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="chart-container">
+                                    <canvas id="costBreakdownChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- مؤشرات ربحية العميل -->
+                        <div class="row mt-4">
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-label">ربحية الساعة الهندسية</div>
+                                    <div class="kpi-value" id="hourlyProfit">186</div>
+                                    <span class="status-badge status-positive" id="hourlyProfitStatus">جيد</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-label">ربحية المتر المربع</div>
+                                    <div class="kpi-value" id="sqmProfit">213</div>
+                                    <span class="status-badge status-positive" id="sqmProfitStatus">ممتاز</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-label">العائد على الاستثمار (ROI)</div>
+                                    <div class="kpi-value" id="clientROI">48.5%</div>
+                                    <span class="status-badge status-positive" id="roiStatus">مرتفع</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="kpi-card">
+                                    <div class="kpi-label">فترة استرداد التكلفة</div>
+                                    <div class="kpi-value" id="paybackPeriod">2.1</div>
+                                    <span class="status-badge status-positive">شهر</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- القيمة الدائمة المتوقعة للعميل -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <i class="fas fa-chart-line me-2"></i>
+                                القيمة الدائمة المتوقعة للعميل (CLV)
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="kpi-card">
+                                            <div class="kpi-label">القيمة الدائمة (سنة واحدة)</div>
+                                            <div class="kpi-value" id="clv1Year">74,500</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="kpi-card">
+                                            <div class="kpi-label">القيمة الدائمة (3 سنوات)</div>
+                                            <div class="kpi-value" id="clv3Year">223,500</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="kpi-card">
+                                            <div class="kpi-label">القيمة الدائمة (5 سنوات)</div>
+                                            <div class="kpi-value" id="clv5Year">372,500</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- تحليل المخاطر والتوصيات -->
+                        <div class="analysis-box mt-4" id="finalRecommendations">
+                            <h4 style="color: #1e4a3b;">
+                                <i class="fas fa-lightbulb me-2"></i>
+                                تحليل وتوصيات
+                            </h4>
+                            <div id="recommendationsText">
+                                <div class="recommendation-item">
+                                    <i class="fas fa-check-circle text-success fs-4 me-3"></i>
+                                    <span>العميل يحقق هامش ربح مرتفع (32.7%) - يوصى بالحفاظ على العلاقة وتقديم عروض حصرية.</span>
+                                </div>
+                                <div class="recommendation-item">
+                                    <i class="fas fa-clock text-warning fs-4 me-3"></i>
+                                    <span>متوسط تأخير السداد 15 يوم - يوصى بمراجعة شروط الدفع وتحفيز السداد المبكر.</span>
+                                </div>
+                                <div class="recommendation-item">
+                                    <i class="fas fa-chart-line text-info fs-4 me-3"></i>
+                                    <span>ربحية الساعة الهندسية مرتفعة (186 جنيه/ساعة) - مؤشر إيجابي لكفاءة العمل.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار التصدير -->
+                <div class="text-center mb-4 no-print">
+                    <button class="btn btn-custom btn-lg mx-2" onclick="showConsultationModal()">
+                        <i class="fas fa-headset me-2"></i>
+                        استشارة مالية
+                    </button>
+                    <button class="btn btn-excel btn-lg mx-2" onclick="exportToExcel()">
+                        <i class="fas fa-file-excel me-2"></i>
+                        تصدير (Excel)
+                    </button>
+                    <button class="btn btn-pdf btn-lg mx-2" onclick="exportToPDF(event)">
+                        <i class="fas fa-file-pdf me-2"></i>
+                        تصدير التقرير (PDF)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer no-print">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 style="color: #52b788; margin-bottom: 20px;">
+                        تكاليف - حلول أعمال ذكية
+                    </h5>
+                    <p style="color: #e4f2e4; line-height: 1.8;">
+                        نقدم أدوات وحاسبات مالية متطورة للمكاتب الهندسية وشركات التصميم الداخلي لتحليل ربحية العملاء واتخاذ قرارات تسعير ذكية.
+                    </p>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <h5 style="color: #52b788; margin-bottom: 20px;">
+                        <i class="fas fa-address-card me-2"></i>
+                        معلومات الاتصال
+                    </h5>
+                    <div class="contact-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        القاهرة - مصر
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone-alt"></i>
+                        <a href="tel:+201044391177" class="footer-links">+20 104 439 1177</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <a href="mailto:info@takalief.com" class="footer-links">info@takalief.com</a>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-globe"></i>
+                        <a href="https://www.takalief.com" class="footer-links" target="_blank">www.takalief.com</a>
+                    </div>
+                </div>
+                
+                <div class="col-md-4 mb-4">
+                    <h5 style="color: #52b788; margin-bottom: 20px;">
+                        <i class="fas fa-share-alt me-2"></i>
+                        تابعنا على
+                    </h5>
+                    <div class="text-center">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="row mt-3">
+                <div class="col-md-6 text-md-start text-center">
+                    <p class="mb-0" style="color: #e4f2e4;">
+                        <i class="fas fa-copyright me-2" style="color: #52b788;"></i>
+                        2026 تكاليف - حلول أعمال ذكية. جميع الحقوق محفوظة
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end text-center">
+                    <a href="#" class="footer-links me-3">سياسة الخصوصية</a>
+                    <a href="#" class="footer-links me-3">شروط الاستخدام</a>
+                    <a href="#" class="footer-links">الدعم الفني</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- PDF Export Container -->
+    <div id="pdf-export-container"></div>
+
+    <!-- Consultation Modal -->
+    <div class="modal fade" id="consultationModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📊 استشارة ربحية العملاء</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>احصل على تحليل متكامل لربحية عملائك من مستشارينا الخبراء في المكاتب الهندسية</p>
+                    <form id="consultationForm">
+                        <input type="text" class="form-control mb-3" placeholder="الاسم" required>
+                        <input type="email" class="form-control mb-3" placeholder="البريد الإلكتروني" required>
+                        <input type="tel" class="form-control mb-3" placeholder="رقم الهاتف" required>
+                        <button type="submit" class="btn btn-custom w-100">طلب استشارة</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let profitChart, costBreakdownChart;
+        let selectedCurrency = 'EGP';
+        
+        const currencySymbols = {
+            'EGP': 'جنيه',
+            'SAR': 'ريال',
+            'AED': 'درهم'
+        };
+        
+        const currencyNames = {
+            'EGP': 'جنيه مصري',
+            'SAR': 'ريال سعودي',
+            'AED': 'درهم إماراتي'
+        };
+        
+        // تحديث العملة
+        document.getElementById('currencySelect').addEventListener('change', function() {
+            selectedCurrency = this.value;
+            document.getElementById('currencyDisplay').innerHTML = `<i class="fas fa-money-bill-wave me-2"></i>العملة: ${currencyNames[selectedCurrency]}`;
+            updateCurrencySymbols();
+            calculateClientProfitability();
+        });
+
+        function updateCurrencySymbols() {
+            const symbol = currencySymbols[selectedCurrency];
+            document.querySelectorAll('.currency-symbol').forEach(el => {
+                el.textContent = symbol;
+            });
+        }
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // حساب إجمالي الإيرادات
+        function calculateTotalRevenue() {
+            const designFees = parseFloat(document.getElementById('designFees').value) || 0;
+            const supervisionFees = parseFloat(document.getElementById('supervisionFees').value) || 0;
+            const consultingFees = parseFloat(document.getElementById('consultingFees').value) || 0;
+            const threeDFees = parseFloat(document.getElementById('threeDFees').value) || 0;
+            const tenderFees = parseFloat(document.getElementById('tenderFees').value) || 0;
+            const permitFees = parseFloat(document.getElementById('permitFees').value) || 0;
+            const otherRevenue = parseFloat(document.getElementById('otherRevenue').value) || 0;
+            
+            const total = designFees + supervisionFees + consultingFees + threeDFees + tenderFees + permitFees + otherRevenue;
+            document.getElementById('totalRevenue').value = total;
+            return total;
+        }
+
+        // حساب تكلفة العمل
+        function calculateLaborCost() {
+            const hours = parseFloat(document.getElementById('engineeringHours').value) || 0;
+            const rate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+            const total = hours * rate;
+            document.getElementById('totalLaborCost').innerText = formatNumber(total);
+            return total;
+        }
+
+        // حساب إجمالي التكاليف المباشرة
+        function calculateDirectCosts() {
+            const laborCost = calculateLaborCost();
+            const printingCost = parseFloat(document.getElementById('printingCost').value) || 0;
+            const modelsCost = parseFloat(document.getElementById('modelsCost').value) || 0;
+            const softwareCost = parseFloat(document.getElementById('softwareCost').value) || 0;
+            const siteVisitCost = parseFloat(document.getElementById('siteVisitCost').value) || 0;
+            const externalConsulting = parseFloat(document.getElementById('externalConsulting').value) || 0;
+            const governmentFees = parseFloat(document.getElementById('governmentFees').value) || 0;
+            const otherDirectCost = parseFloat(document.getElementById('otherDirectCost').value) || 0;
+            
+            return laborCost + printingCost + modelsCost + softwareCost + siteVisitCost + externalConsulting + governmentFees + otherDirectCost;
+        }
+
+        // حساب إجمالي التكاليف غير المباشرة
+        function calculateIndirectCosts() {
+            const rentAllocation = parseFloat(document.getElementById('rentAllocation').value) || 0;
+            const adminSalaries = parseFloat(document.getElementById('adminSalaries').value) || 0;
+            const utilities = parseFloat(document.getElementById('utilities').value) || 0;
+            const marketingCost = parseFloat(document.getElementById('marketingCost').value) || 0;
+            const softwareMaintenance = parseFloat(document.getElementById('softwareMaintenance').value) || 0;
+            const otherIndirectCost = parseFloat(document.getElementById('otherIndirectCost').value) || 0;
+            
+            return rentAllocation + adminSalaries + utilities + marketingCost + softwareMaintenance + otherIndirectCost;
+        }
+
+        // حساب ربحية العميل
+        function calculateClientProfitability() {
+            // جمع البيانات
+            const totalRevenue = calculateTotalRevenue();
+            
+            // التكاليف
+            const directCosts = calculateDirectCosts();
+            const indirectCosts = calculateIndirectCosts();
+            const acquisitionCost = parseFloat(document.getElementById('acquisitionCost').value) || 0;
+            const servicingCost = parseFloat(document.getElementById('servicingCost').value) || 0;
+            
+            const totalCosts = directCosts + indirectCosts + acquisitionCost + servicingCost;
+            const netProfit = totalRevenue - totalCosts;
+            const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue * 100).toFixed(1) : 0;
+            
+            // بيانات المشروع
+            const area = parseFloat(document.getElementById('area').value) || 1;
+            const hours = parseFloat(document.getElementById('engineeringHours').value) || 1;
+            const clientRating = parseInt(document.getElementById('clientRating').value) || 3;
+            const paymentDelay = parseFloat(document.getElementById('paymentDelay').value) || 0;
+            
+            // المؤشرات
+            const hourlyProfit = (netProfit / hours).toFixed(0);
+            const sqmProfit = (netProfit / area).toFixed(0);
+            const roi = totalCosts > 0 ? (netProfit / totalCosts * 100).toFixed(1) : 0;
+            const paybackPeriod = netProfit > 0 ? (totalCosts / netProfit).toFixed(1) : 0;
+            
+            // القيمة الدائمة للعميل
+            const clv1Year = netProfit;
+            const clv3Year = netProfit * 3 * (clientRating / 3);
+            const clv5Year = netProfit * 5 * (clientRating / 3);
+            
+            // تحديث العرض
+            document.getElementById('analysisClientName').innerHTML = document.getElementById('clientName').value;
+            document.getElementById('totalRevenueDisplay').innerHTML = formatNumber(Math.round(totalRevenue));
+            document.getElementById('totalCostDisplay').innerHTML = formatNumber(Math.round(totalCosts));
+            document.getElementById('netProfitDisplay').innerHTML = formatNumber(Math.round(netProfit));
+            document.getElementById('profitMarginDisplay').innerHTML = profitMargin + '%';
+            
+            // تفاصيل الإيرادات
+            document.getElementById('designFeesDisplay').innerHTML = formatNumber(parseFloat(document.getElementById('designFees').value) || 0);
+            document.getElementById('supervisionFeesDisplay').innerHTML = formatNumber(parseFloat(document.getElementById('supervisionFees').value) || 0);
+            document.getElementById('consultingFeesDisplay').innerHTML = formatNumber(parseFloat(document.getElementById('consultingFees').value) || 0);
+            document.getElementById('threeDFeesDisplay').innerHTML = formatNumber(parseFloat(document.getElementById('threeDFees').value) || 0);
+            document.getElementById('tenderFeesDisplay').innerHTML = formatNumber(parseFloat(document.getElementById('tenderFees').value) || 0);
+            document.getElementById('permitFeesDisplay').innerHTML = formatNumber(parseFloat(document.getElementById('permitFees').value) || 0);
+            document.getElementById('otherRevenueDisplay').innerHTML = formatNumber(parseFloat(document.getElementById('otherRevenue').value) || 0);
+            document.getElementById('totalRevenueFoot').innerHTML = formatNumber(Math.round(totalRevenue));
+            
+            // تفاصيل التكاليف
+            document.getElementById('directCostDisplay').innerHTML = formatNumber(Math.round(directCosts));
+            document.getElementById('indirectCostDisplay').innerHTML = formatNumber(Math.round(indirectCosts));
+            document.getElementById('acquisitionCostDisplay').innerHTML = formatNumber(acquisitionCost);
+            document.getElementById('servicingCostDisplay').innerHTML = formatNumber(servicingCost);
+            document.getElementById('totalCostFoot').innerHTML = formatNumber(Math.round(totalCosts));
+            
+            // المؤشرات
+            document.getElementById('hourlyProfit').innerHTML = formatNumber(hourlyProfit);
+            document.getElementById('sqmProfit').innerHTML = formatNumber(sqmProfit);
+            document.getElementById('clientROI').innerHTML = roi + '%';
+            document.getElementById('paybackPeriod').innerHTML = paybackPeriod;
+            
+            // القيمة الدائمة
+            document.getElementById('clv1Year').innerHTML = formatNumber(Math.round(clv1Year));
+            document.getElementById('clv3Year').innerHTML = formatNumber(Math.round(clv3Year));
+            document.getElementById('clv5Year').innerHTML = formatNumber(Math.round(clv5Year));
+            
+            // تحديث الحالة
+            const profitStatus = document.getElementById('profitStatus');
+            const marginStatus = document.getElementById('marginStatus');
+            const hourlyProfitStatus = document.getElementById('hourlyProfitStatus');
+            const sqmProfitStatus = document.getElementById('sqmProfitStatus');
+            const roiStatus = document.getElementById('roiStatus');
+            
+            if (netProfit > 0) {
+                profitStatus.className = 'status-badge status-positive';
+                profitStatus.innerHTML = 'مربح';
+            } else {
+                profitStatus.className = 'status-badge status-negative';
+                profitStatus.innerHTML = 'خاسر';
+            }
+            
+            if (profitMargin > 30) {
+                marginStatus.className = 'status-badge status-positive';
+                marginStatus.innerHTML = 'ممتاز';
+            } else if (profitMargin > 20) {
+                marginStatus.className = 'status-badge status-neutral';
+                marginStatus.innerHTML = 'جيد';
+            } else if (profitMargin > 10) {
+                marginStatus.className = 'status-badge status-warning';
+                marginStatus.innerHTML = 'مقبول';
+            } else {
+                marginStatus.className = 'status-badge status-negative';
+                marginStatus.innerHTML = 'ضعيف';
+            }
+            
+            if (hourlyProfit > 200) {
+                hourlyProfitStatus.className = 'status-badge status-positive';
+                hourlyProfitStatus.innerHTML = 'ممتاز';
+            } else if (hourlyProfit > 150) {
+                hourlyProfitStatus.className = 'status-badge status-neutral';
+                hourlyProfitStatus.innerHTML = 'جيد';
+            } else {
+                hourlyProfitStatus.className = 'status-badge status-warning';
+                hourlyProfitStatus.innerHTML = 'مقبول';
+            }
+            
+            if (sqmProfit > 250) {
+                sqmProfitStatus.className = 'status-badge status-positive';
+                sqmProfitStatus.innerHTML = 'ممتاز';
+            } else if (sqmProfit > 150) {
+                sqmProfitStatus.className = 'status-badge status-neutral';
+                sqmProfitStatus.innerHTML = 'جيد';
+            } else {
+                sqmProfitStatus.className = 'status-badge status-warning';
+                sqmProfitStatus.innerHTML = 'مقبول';
+            }
+            
+            if (roi > 50) {
+                roiStatus.className = 'status-badge status-positive';
+                roiStatus.innerHTML = 'مرتفع';
+            } else if (roi > 30) {
+                roiStatus.className = 'status-badge status-neutral';
+                roiStatus.innerHTML = 'متوسط';
+            } else {
+                roiStatus.className = 'status-badge status-warning';
+                roiStatus.innerHTML = 'منخفض';
+            }
+            
+            // تصنيف العميل
+            const clientCategory = document.getElementById('clientCategory');
+            if (profitMargin > 35 && clientRating >= 4) {
+                clientCategory.className = 'client-category-badge category-platinum';
+                clientCategory.innerHTML = '<i class="fas fa-crown me-2"></i>عميل بلاتيني - استراتيجي';
+            } else if (profitMargin > 25 && clientRating >= 3) {
+                clientCategory.className = 'client-category-badge category-gold';
+                clientCategory.innerHTML = '<i class="fas fa-star me-2"></i>عميل ذهبي - عالي الربحية';
+            } else if (profitMargin > 15) {
+                clientCategory.className = 'client-category-badge category-silver';
+                clientCategory.innerHTML = '<i class="fas fa-medal me-2"></i>عميل فضي - متوسط الربحية';
+            } else {
+                clientCategory.className = 'client-category-badge category-bronze';
+                clientCategory.innerHTML = '<i class="fas fa-shield-alt me-2"></i>عميل برونزي - منخفض الربحية';
+            }
+            
+            // تحديث الرسوم البيانية
+            updateCharts(totalRevenue, totalCosts, netProfit, directCosts, indirectCosts, acquisitionCost, servicingCost);
+            
+            // تحديث التوصيات
+            updateRecommendations(netProfit, profitMargin, hourlyProfit, sqmProfit, roi, paymentDelay, clientRating);
+            
+            // التبديل إلى تبويب التحليل
+            const analysisTab = document.getElementById('analysis-tab');
+            const tab = new bootstrap.Tab(analysisTab);
+            tab.show();
+        }
+
+        // تحديث الرسوم البيانية
+        function updateCharts(revenue, costs, profit, directCosts, indirectCosts, acquisitionCost, servicingCost) {
+            // رسم بياني للربحية
+            if (profitChart) profitChart.destroy();
+            const ctx1 = document.getElementById('profitChart').getContext('2d');
+            profitChart = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ['الإيرادات', 'التكاليف', 'صافي الربح'],
+                    datasets: [{
+                        label: 'القيمة',
+                        data: [revenue/1000, costs/1000, profit/1000],
+                        backgroundColor: ['#1e4a3b', '#ff8c00', '#52b788']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'تحليل الربحية (بالآلاف)' }
+                    }
+                }
+            });
+
+            // رسم بياني لتوزيع التكاليف
+            if (costBreakdownChart) costBreakdownChart.destroy();
+            const ctx2 = document.getElementById('costBreakdownChart').getContext('2d');
+            costBreakdownChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['تكاليف مباشرة', 'تكاليف غير مباشرة', 'تكلفة اكتساب', 'تكلفة خدمة'],
+                    datasets: [{
+                        data: [directCosts/1000, indirectCosts/1000, acquisitionCost/1000, servicingCost/1000],
+                        backgroundColor: ['#1e4a3b', '#2d6a4e', '#52b788', '#4a6b5a']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: { display: true, text: 'توزيع التكاليف (بالآلاف)' }
+                    }
+                }
+            });
+        }
+
+        // تحديث التوصيات
+        function updateRecommendations(profit, margin, hourlyProfit, sqmProfit, roi, paymentDelay, rating) {
+            let recommendations = '';
+            
+            if (profit > 0) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-check-circle text-success fs-4 me-3"></i>
+                        <span>العميل يحقق هامش ربح ${margin}% - يوصى بالحفاظ على العلاقة وتقديم عروض حصرية.</span>
+                    </div>
+                `;
+            } else {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-exclamation-triangle text-danger fs-4 me-3"></i>
+                        <span>العميل يحقق خسارة - يوصى بمراجعة التسعير وهيكل التكاليف.</span>
+                    </div>
+                `;
+            }
+            
+            if (paymentDelay > 30) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-clock text-danger fs-4 me-3"></i>
+                        <span>تأخير السداد كبير (${paymentDelay} يوم) - يوصى بتشديد شروط الدفع وطلب دفعات مقدمة.</span>
+                    </div>
+                `;
+            } else if (paymentDelay > 15) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-clock text-warning fs-4 me-3"></i>
+                        <span>متوسط تأخير السداد ${paymentDelay} يوم - يوصى بمراجعة شروط الدفع وتحفيز السداد المبكر.</span>
+                    </div>
+                `;
+            } else {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-clock text-success fs-4 me-3"></i>
+                        <span>العميل ملتزم بالسداد في الوقت المحدد - مؤشر إيجابي.</span>
+                    </div>
+                `;
+            }
+            
+            if (hourlyProfit > 200) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-chart-line text-success fs-4 me-3"></i>
+                        <span>ربحية الساعة الهندسية ممتازة (${hourlyProfit} جنيه/ساعة) - كفاءة عالية في إدارة الوقت.</span>
+                    </div>
+                `;
+            } else if (hourlyProfit < 100) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-chart-line text-danger fs-4 me-3"></i>
+                        <span>ربحية الساعة الهندسية منخفضة - يوصى بمراجعة تسعير الساعات وتحسين الإنتاجية.</span>
+                    </div>
+                `;
+            }
+            
+            if (rating >= 4) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-star text-warning fs-4 me-3"></i>
+                        <span>تقييم العميل مرتفع - يوصى بتقديم برنامج ولاء وعروض خاصة للمشاريع المستقبلية.</span>
+                    </div>
+                `;
+            } else if (rating <= 2) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-exclamation-circle text-warning fs-4 me-3"></i>
+                        <span>تقييم العميل منخفض - يوصى بمعالجة نقاط الضعف في العلاقة وتحسين التواصل.</span>
+                    </div>
+                `;
+            }
+            
+            if (roi > 50) {
+                recommendations += `
+                    <div class="recommendation-item">
+                        <i class="fas fa-percent text-success fs-4 me-3"></i>
+                        <span>العائد على الاستثمار مرتفع (${roi}%) - العميل ذو قيمة استثمارية عالية.</span>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('recommendationsText').innerHTML = recommendations;
+        }
+
+        // إعادة تعيين البيانات
+        function resetData() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) {
+                document.getElementById('officeName').value = '';
+                document.getElementById('clientName').value = '';
+                document.getElementById('area').value = '';
+                document.getElementById('projectDuration').value = '';
+                document.getElementById('drawingsCount').value = '';
+                document.getElementById('siteVisits').value = '';
+                document.getElementById('designFees').value = '';
+                document.getElementById('supervisionFees').value = '';
+                document.getElementById('consultingFees').value = '';
+                document.getElementById('threeDFees').value = '';
+                document.getElementById('tenderFees').value = '';
+                document.getElementById('permitFees').value = '';
+                document.getElementById('otherRevenue').value = '';
+                document.getElementById('engineeringHours').value = '';
+                document.getElementById('hourlyRate').value = '';
+                document.getElementById('printingCost').value = '';
+                document.getElementById('modelsCost').value = '';
+                document.getElementById('softwareCost').value = '';
+                document.getElementById('siteVisitCost').value = '';
+                document.getElementById('externalConsulting').value = '';
+                document.getElementById('governmentFees').value = '';
+                document.getElementById('otherDirectCost').value = '';
+                document.getElementById('rentAllocation').value = '';
+                document.getElementById('adminSalaries').value = '';
+                document.getElementById('utilities').value = '';
+                document.getElementById('marketingCost').value = '';
+                document.getElementById('softwareMaintenance').value = '';
+                document.getElementById('otherIndirectCost').value = '';
+                document.getElementById('acquisitionCost').value = '';
+                document.getElementById('servicingCost').value = '';
+                document.getElementById('paymentDelay').value = '';
+                document.getElementById('previousProjects').value = '';
+                
+                // إعادة تعيين القيم الافتراضية للقوائم المنسدلة
+                document.getElementById('specialization').selectedIndex = 0;
+                document.getElementById('clientType').selectedIndex = 0;
+                document.getElementById('projectType').selectedIndex = 0;
+                document.getElementById('projectPhase').selectedIndex = 0;
+                document.getElementById('clientRelationship').selectedIndex = 0;
+                document.getElementById('clientRating').selectedIndex = 1;
+                
+                calculateClientProfitability();
+            }
+        }
+
+        // تصدير Excel
+        function exportToExcel() {
+            const officeName = document.getElementById('officeName').value;
+            const clientName = document.getElementById('clientName').value;
+            const currentYear = document.getElementById('currentYear').value;
+            
+            const totalRevenue = calculateTotalRevenue();
+            const directCosts = calculateDirectCosts();
+            const indirectCosts = calculateIndirectCosts();
+            const acquisitionCost = parseFloat(document.getElementById('acquisitionCost').value) || 0;
+            const servicingCost = parseFloat(document.getElementById('servicingCost').value) || 0;
+            const totalCosts = directCosts + indirectCosts + acquisitionCost + servicingCost;
+            const netProfit = totalRevenue - totalCosts;
+            const profitMargin = totalRevenue > 0 ? (netProfit / totalRevenue * 100).toFixed(1) : 0;
+            
+            const excelData = [
+                ['حاسبة ربحية العميل - تكاليف'],
+                ['تاريخ التقرير', new Date().toLocaleDateString('ar-EG')],
+                ['اسم المكتب', officeName],
+                ['اسم العميل', clientName],
+                ['السنة', currentYear],
+                ['العملة', currencyNames[selectedCurrency]],
+                [],
+                ['ملخص الربحية'],
+                ['البيان', 'القيمة'],
+                ['إجمالي الإيرادات', totalRevenue],
+                ['إجمالي التكاليف المباشرة', directCosts],
+                ['إجمالي التكاليف غير المباشرة', indirectCosts],
+                ['تكلفة اكتساب العميل', acquisitionCost],
+                ['تكلفة خدمة العميل', servicingCost],
+                ['صافي الربح', netProfit],
+                ['هامش الربح', profitMargin + '%'],
+                [],
+                ['مؤشرات الأداء'],
+                ['المؤشر', 'القيمة'],
+                ['ربحية الساعة الهندسية', document.getElementById('hourlyProfit').innerHTML],
+                ['ربحية المتر المربع', document.getElementById('sqmProfit').innerHTML],
+                ['العائد على الاستثمار', document.getElementById('clientROI').innerHTML],
+                ['فترة استرداد التكلفة', document.getElementById('paybackPeriod').innerHTML + ' شهر'],
+                [],
+                ['القيمة الدائمة للعميل'],
+                ['سنة واحدة', document.getElementById('clv1Year').innerHTML],
+                ['3 سنوات', document.getElementById('clv3Year').innerHTML],
+                ['5 سنوات', document.getElementById('clv5Year').innerHTML],
+                [],
+                ['للتواصل', 'info@takalief.com | +20 104 439 1177'],
+                ['www.takalief.com']
+            ];
+            
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(excelData);
+            
+            const wscols = [
+                { wch: 30 },
+                { wch: 20 }
+            ];
+            ws['!cols'] = wscols;
+            
+            XLSX.utils.book_append_sheet(wb, ws, 'ربحية العميل');
+            XLSX.writeFile(wb, `ربحية_عميل_${clientName.replace(/\s/g, '_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+            
+            alert('تم تصدير تقرير Excel بنجاح!');
+        }
+
+        // تصدير PDF
+        async function exportToPDF(event) {
+            try {
+                const exportBtn = event.target;
+                const originalText = exportBtn.innerHTML;
+                exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري إعداد التقرير...';
+                exportBtn.disabled = true;
+
+                const pdfContainer = document.getElementById('pdf-export-container');
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '1';
+                pdfContainer.style.position = 'absolute';
+                pdfContainer.style.top = '0';
+                pdfContainer.style.left = '0';
+                pdfContainer.style.zIndex = '9999';
+
+                const officeName = document.getElementById('officeName').value;
+                const clientName = document.getElementById('clientName').value;
+                const currentYear = document.getElementById('currentYear').value;
+
+                // إنشاء هيكل PDF
+                const pdfWrapper = document.createElement('div');
+                pdfWrapper.className = 'pdf-wrapper';
+
+                // صفحة الغلاف
+                const coverPage = document.createElement('div');
+                coverPage.className = 'pdf-cover';
+                coverPage.innerHTML = `
+                    <h1>حاسبة ربحية العميل</h1>
+                    <h3>Client Profitability Calculator</h3>
+                    <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 30px; border: 2px solid #52b788;">
+                        <p style="font-size: 20px;"><i class="fas fa-building me-2"></i>المكتب: ${officeName}</p>
+                        <p style="font-size: 20px;"><i class="fas fa-user me-2"></i>العميل: ${clientName}</p>
+                        <p style="font-size: 18px;"><i class="fas fa-calendar me-2"></i>السنة: ${currentYear}</p>
+                        <p style="font-size: 18px;"><i class="fas fa-calendar-alt me-2"></i>التاريخ: ${new Date().toLocaleDateString('ar-EG')}</p>
+                        <p style="font-size: 18px;"><i class="fas fa-money-bill-wave me-2"></i>العملة: ${currencyNames[selectedCurrency]}</p>
+                    </div>
+                `;
+                pdfWrapper.appendChild(coverPage);
+
+                // صفحة الملخص
+                const summaryPage = document.createElement('div');
+                summaryPage.style.pageBreakBefore = 'always';
+                summaryPage.style.padding = '20px';
+                summaryPage.innerHTML = `
+                    <h2 class="pdf-section-title">ملخص ربحية العميل</h2>
+                    <div class="pdf-metric-grid">
+                        <div class="pdf-metric-card">
+                            <div class="label">إجمالي الإيرادات</div>
+                            <div class="value">${document.getElementById('totalRevenueDisplay').innerHTML}</div>
+                        </div>
+                        <div class="pdf-metric-card">
+                            <div class="label">إجمالي التكاليف</div>
+                            <div class="value">${document.getElementById('totalCostDisplay').innerHTML}</div>
+                        </div>
+                        <div class="pdf-metric-card">
+                            <div class="label">صافي الربح</div>
+                            <div class="value">${document.getElementById('netProfitDisplay').innerHTML}</div>
+                        </div>
+                        <div class="pdf-metric-card">
+                            <div class="label">هامش الربح</div>
+                            <div class="value">${document.getElementById('profitMarginDisplay').innerHTML}</div>
+                        </div>
+                    </div>
+                    <div style="text-align:center; margin:30px 0;">
+                        <div class="client-category-badge" style="display:inline-block; font-size:1.2rem; padding:10px 30px; background:linear-gradient(135deg,#ffd700,#f1c40f); color:#1e4a3b; border:2px solid #52b788; border-radius:50px;">
+                            ${document.getElementById('clientCategory').innerHTML}
+                        </div>
+                    </div>
+                `;
+                pdfWrapper.appendChild(summaryPage);
+
+                // صفحة تفاصيل الإيرادات والتكاليف
+                const detailsPage = document.createElement('div');
+                detailsPage.style.pageBreakBefore = 'always';
+                detailsPage.style.padding = '20px';
+                detailsPage.innerHTML = `
+                    <h2 class="pdf-section-title">تفاصيل الإيرادات والتكاليف</h2>
+                    
+                    <h3 style="color:#1e4a3b; margin-top:20px;">تفاصيل الإيرادات</h3>
+                    <table class="pdf-table">
+                        <thead>
+                            <tr>
+                                <th>البيان</th>
+                                <th>القيمة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>أتعاب التصميم الأساسية</td><td>${document.getElementById('designFeesDisplay').innerHTML}</td></tr>
+                            <tr><td>أتعاب الإشراف على التنفيذ</td><td>${document.getElementById('supervisionFeesDisplay').innerHTML}</td></tr>
+                            <tr><td>استشارات إضافية</td><td>${document.getElementById('consultingFeesDisplay').innerHTML}</td></tr>
+                            <tr><td>تصاميم ثلاثية الأبعاد</td><td>${document.getElementById('threeDFeesDisplay').innerHTML}</td></tr>
+                            <tr><td>مستندات المناقصة</td><td>${document.getElementById('tenderFeesDisplay').innerHTML}</td></tr>
+                            <tr><td>تراخيص البناء</td><td>${document.getElementById('permitFeesDisplay').innerHTML}</td></tr>
+                            <tr><td>إيرادات أخرى</td><td>${document.getElementById('otherRevenueDisplay').innerHTML}</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#e4f2e4; font-weight:bold;">
+                                <td>الإجمالي</td>
+                                <td>${document.getElementById('totalRevenueFoot').innerHTML}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    
+                    <h3 style="color:#1e4a3b; margin-top:30px;">تفاصيل التكاليف</h3>
+                    <table class="pdf-table">
+                        <thead>
+                            <tr>
+                                <th>البيان</th>
+                                <th>القيمة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>تكاليف مباشرة</td><td>${document.getElementById('directCostDisplay').innerHTML}</td></tr>
+                            <tr><td>تكاليف غير مباشرة</td><td>${document.getElementById('indirectCostDisplay').innerHTML}</td></tr>
+                            <tr><td>تكلفة اكتساب العميل</td><td>${document.getElementById('acquisitionCostDisplay').innerHTML}</td></tr>
+                            <tr><td>تكلفة خدمة العميل</td><td>${document.getElementById('servicingCostDisplay').innerHTML}</td></tr>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background:#e4f2e4; font-weight:bold;">
+                                <td>الإجمالي</td>
+                                <td>${document.getElementById('totalCostFoot').innerHTML}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                `;
+                pdfWrapper.appendChild(detailsPage);
+
+                // صفحة المؤشرات
+                const indicatorsPage = document.createElement('div');
+                indicatorsPage.style.pageBreakBefore = 'always';
+                indicatorsPage.style.padding = '20px';
+                indicatorsPage.innerHTML = `
+                    <h2 class="pdf-section-title">مؤشرات الأداء</h2>
+                    <table class="pdf-table">
+                        <thead>
+                            <tr>
+                                <th>المؤشر</th>
+                                <th>القيمة</th>
+                                <th>التقييم</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>ربحية الساعة الهندسية</td><td>${document.getElementById('hourlyProfit').innerHTML}</td><td>${document.getElementById('hourlyProfitStatus').innerHTML}</td></tr>
+                            <tr><td>ربحية المتر المربع</td><td>${document.getElementById('sqmProfit').innerHTML}</td><td>${document.getElementById('sqmProfitStatus').innerHTML}</td></tr>
+                            <tr><td>العائد على الاستثمار</td><td>${document.getElementById('clientROI').innerHTML}</td><td>${document.getElementById('roiStatus').innerHTML}</td></tr>
+                            <tr><td>فترة استرداد التكلفة</td><td>${document.getElementById('paybackPeriod').innerHTML} شهر</td><td>-</td></tr>
+                        </tbody>
+                    </table>
+                    
+                    <h2 class="pdf-section-title" style="margin-top:40px;">القيمة الدائمة للعميل</h2>
+                    <table class="pdf-table">
+                        <thead>
+                            <tr>
+                                <th>الفترة</th>
+                                <th>القيمة المتوقعة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>سنة واحدة</td><td>${document.getElementById('clv1Year').innerHTML}</td></tr>
+                            <tr><td>3 سنوات</td><td>${document.getElementById('clv3Year').innerHTML}</td></tr>
+                            <tr><td>5 سنوات</td><td>${document.getElementById('clv5Year').innerHTML}</td></tr>
+                        </tbody>
+                    </table>
+                `;
+                pdfWrapper.appendChild(indicatorsPage);
+
+                // صفحة التوصيات
+                const recommendationsPage = document.createElement('div');
+                recommendationsPage.style.pageBreakBefore = 'always';
+                recommendationsPage.style.padding = '20px';
+                recommendationsPage.innerHTML = `
+                    <h2 class="pdf-section-title">تحليل وتوصيات</h2>
+                    <div class="pdf-recommendation">
+                        ${document.getElementById('recommendationsText').innerHTML}
+                    </div>
+                `;
+                pdfWrapper.appendChild(recommendationsPage);
+
+                // صفحة الختام
+                const closingPage = document.createElement('div');
+                closingPage.style.pageBreakBefore = 'always';
+                closingPage.style.padding = '40px 20px';
+                closingPage.style.textAlign = 'center';
+                closingPage.innerHTML = `
+                    <div class="pdf-footer">
+                        <div class="company">تكاليف - حلول أعمال ذكية</div>
+                        <div><i class="fas fa-map-marker-alt"></i> القاهرة - مصر</div>
+                        <div><i class="fas fa-phone"></i> +20 104 439 1177</div>
+                        <div><i class="fas fa-envelope"></i> info@takalief.com</div>
+                        <div>www.takalief.com</div>
+                        <hr style="width: 200px; margin: 20px auto; border: 1px solid #52b788;">
+                        <p>تم إنشاء هذا التقرير بواسطة نظام تكاليف لتحليل ربحية العملاء</p>
+                        <p>جميع الحقوق محفوظة © 2026</p>
+                    </div>
+                `;
+                pdfWrapper.appendChild(closingPage);
+
+                pdfContainer.appendChild(pdfWrapper);
+
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                const canvas = await html2canvas(pdfContainer, {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    allowTaint: true,
+                    useCORS: true,
+                    windowWidth: 1200
+                });
+
+                const { jsPDF } = window.jspdf;
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const pageHeight = 297;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                heightLeft -= pageHeight;
+
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                    heightLeft -= pageHeight;
+                }
+
+                const cleanClientName = clientName.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '_');
+                pdf.save(`ربحية_عميل_${cleanClientName}_${new Date().toISOString().slice(0,10)}.pdf`);
+
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '0';
+                pdfContainer.style.position = 'fixed';
+                pdfContainer.style.top = '-99999px';
+                pdfContainer.style.left = '-99999px';
+
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+
+                alert('تم تصدير تقرير PDF بنجاح!');
+
+            } catch (error) {
+                console.error('خطأ في تصدير PDF:', error);
+                alert('حدث خطأ أثناء تصدير التقرير: ' + error.message);
+
+                const exportBtn = event.target;
+                exportBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)';
+                exportBtn.disabled = false;
+
+                const pdfContainer = document.getElementById('pdf-export-container');
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '0';
+                pdfContainer.style.position = 'fixed';
+                pdfContainer.style.top = '-99999px';
+                pdfContainer.style.left = '-99999px';
+            }
+        }
+
+        function showConsultationModal() {
+            const modal = new bootstrap.Modal(document.getElementById('consultationModal'));
+            modal.show();
+            
+            document.getElementById('consultationForm').onsubmit = function(e) {
+                e.preventDefault();
+                alert('شكراً لتواصلك! سيتصل بك مستشارنا المالي المتخصص في المكاتب الهندسية قريباً.');
+                bootstrap.Modal.getInstance(document.getElementById('consultationModal')).hide();
+            };
+        }
+
+        // ربط أحداث الإدخال
+        document.getElementById('engineeringHours').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('hourlyRate').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('designFees').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('supervisionFees').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('consultingFees').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('threeDFees').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('tenderFees').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('permitFees').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('otherRevenue').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('printingCost').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('modelsCost').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('softwareCost').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('siteVisitCost').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('externalConsulting').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('governmentFees').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('otherDirectCost').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('rentAllocation').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('adminSalaries').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('utilities').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('marketingCost').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('softwareMaintenance').addEventListener('input', calculateTotalRevenue);
+        document.getElementById('otherIndirectCost').addEventListener('input', calculateTotalRevenue);
+        
+        // تهيئة الصفحة
+        window.onload = function() {
+            updateCurrencySymbols();
+            calculateTotalRevenue();
+            // التأكد أن صفحة إدخال البيانات هي الظاهرة
+            document.getElementById('data-entry-tab').classList.add('active');
+            document.getElementById('dataEntry').classList.add('show', 'active');
+        };
+    </script>
+</body>
+</html>
